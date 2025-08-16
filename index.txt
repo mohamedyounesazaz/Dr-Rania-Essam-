@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة مؤشر كتلة الجسم</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f0f4f8; /* لون خلفية فاتح */
+        }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4 bg-[#1a1a2e]">
+    <div class="bg-[#0f0e1f] text-white p-8 md:p-12 rounded-2xl shadow-2xl w-full max-w-2xl text-center border-4 border-[#ffb347]">
+        <!-- عنوان الموقع -->
+        <h1 class="text-2xl md:text-4xl font-bold mb-6 text-[#ffb347]">
+            حساب مؤشر كتله الجسم برعايه الدكتوره رانيا عصام
+        </h1>
+
+        <div class="space-y-6 text-right">
+            <!-- خانة إدخال الوزن -->
+            <div>
+                <label for="weight" class="block text-xl md:text-2xl font-semibold mb-2 text-[#00aaff]">الوزن (بالكيلوجرام):</label>
+                <input type="number" id="weight" placeholder="أدخل وزنك هنا"
+                       class="w-full p-3 rounded-lg bg-[#2c2c44] text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#ffb347]">
+            </div>
+
+            <!-- خانة إدخال الطول -->
+            <div>
+                <label for="height" class="block text-xl md:text-2xl font-semibold mb-2 text-[#00aaff]">الطول (بالسنتيمتر):</label>
+                <input type="number" id="height" placeholder="أدخل طولك هنا"
+                       class="w-full p-3 rounded-lg bg-[#2c2c44] text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#ffb347]">
+            </div>
+        </div>
+
+        <!-- زر الحساب -->
+        <button id="calculateBtn"
+                class="mt-8 w-full bg-[#00aaff] text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:bg-[#0099e6] transition duration-300 transform hover:scale-105">
+            احسب مؤشر كتلة الجسم
+        </button>
+
+        <!-- منطقة عرض النتيجة -->
+        <div id="resultBox" class="mt-8 p-6 bg-[#2c2c44] rounded-lg shadow-inner border-2 border-[#ffb347] hidden">
+            <h2 class="text-xl md:text-3xl font-bold mb-4 text-[#ffb347]">النتيجة:</h2>
+            <div class="text-left text-lg md:text-xl">
+                <p id="bmiValue" class="font-bold text-[#00aaff]"></p>
+                <p id="bmiStatus" class="font-bold mt-2"></p>
+                <p id="bmiAdvice" class="mt-4 text-gray-300"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('calculateBtn').addEventListener('click', function() {
+            // الحصول على قيم الوزن والطول من الحقول
+            const weight = parseFloat(document.getElementById('weight').value);
+            const height = parseFloat(document.getElementById('height').value);
+
+            // التحقق من صحة المدخلات
+            if (isNaN(weight) || isNaN(height) || weight <= 0 || height <= 0) {
+                alert('الرجاء إدخال قيم صحيحة للوزن والطول.');
+                return;
+            }
+
+            // تحويل الطول من سنتيمتر إلى متر
+            const heightInMeters = height / 100;
+
+            // حساب مؤشر كتلة الجسم (BMI)
+            const bmi = weight / (heightInMeters * heightInMeters);
+
+            // عرض النتيجة
+            const resultBox = document.getElementById('resultBox');
+            const bmiValue = document.getElementById('bmiValue');
+            const bmiStatus = document.getElementById('bmiStatus');
+            const bmiAdvice = document.getElementById('bmiAdvice');
+
+            resultBox.classList.remove('hidden'); // إظهار صندوق النتيجة
+            bmiValue.textContent = `مؤشر كتلة الجسم (BMI) هو: ${bmi.toFixed(2)}`;
+
+            let status = '';
+            let advice = '';
+
+            // تحديد الحالة وتقديم النصيحة بناءً على مؤشر كتلة الجسم
+            if (bmi < 18.5) {
+                status = 'نحافة';
+                advice = 'أنت تعاني من النحافة. يُنصح بزيادة السعرات الحرارية الصحية واستشارة طبيب أو اختصاصي تغذية.';
+                bmiStatus.style.color = '#ffb347'; // أصفر
+            } else if (bmi >= 18.5 && bmi < 24.9) {
+                status = 'وزن طبيعي';
+                advice = 'تهانينا! وزنك طبيعي. حافظ على نمط حياة صحي ونظام غذائي متوازن.';
+                bmiStatus.style.color = '#00aaff'; // أزرق
+            } else if (bmi >= 25 && bmi < 29.9) {
+                status = 'زيادة وزن';
+                advice = 'أنت تعاني من زيادة في الوزن. يُنصح بتقليل السعرات الحرارية وزيادة النشاط البدني.';
+                bmiStatus.style.color = '#ff6b6b'; // أحمر
+            } else {
+                status = 'سمنة';
+                advice = 'أنت تعاني من السمنة. من المهم البدء في برنامج صحي لإنقاص الوزن تحت إشراف طبي.';
+                bmiStatus.style.color = '#ff4d4d'; // أحمر داكن
+            }
+
+            bmiStatus.textContent = `الحالة: ${status}`;
+            bmiAdvice.textContent = `نصيحة: ${advice}`;
+        });
+    </script>
+</body>
+</html>
